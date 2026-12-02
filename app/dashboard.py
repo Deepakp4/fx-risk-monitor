@@ -211,7 +211,11 @@ with tab_prices:
 
 with tab_ruin:
     st.subheader("How often does a strategy blow up the account?")
-    st.caption("10,000 simulated runs of a made-up strategy. Illustration only, not a track record.")
+    # Disclaimer wording from deepak's Codespace version of the dashboard (PR #5).
+    st.caption(
+        "Simulation only: 10,000 runs of a hypothetical strategy. "
+        "Not a trading recommendation or real performance."
+    )
     left, right = st.columns([1, 2])
     with left:
         win_rate = st.slider("Win rate", 0.20, 0.80, 0.45, 0.01, format="%.2f")
