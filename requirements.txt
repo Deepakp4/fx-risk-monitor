@@ -4,3 +4,5 @@ duckdb>=1.0
 yfinance>=0.2.40
 requests>=2.31
 pytest>=8.0
+streamlit>=1.40
+plotly>=5.20
