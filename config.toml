@@ -28,3 +28,14 @@ spike_window = 20
 # (ECB 14:15 CET, Yahoo late London evening), so 0.1% flagged 68% of real rows.
 # 1% flagged about 1% of rows over two years. See PR #2.
 source_diff_pct = 1.0
+
+[ruin]
+# Default strategy for the risk-of-ruin simulator (a made-up example, not a real track record).
+win_rate = 0.45          # share of trades that win
+reward_risk = 1.5        # a win pays 1.5x what a loss costs
+risk_pct = 2.0           # % of the account risked per trade
+n_trades = 500           # trades per simulated run
+ruin_pct = 50.0          # "ruin" = account falls to this % of its starting value
+compounding = true       # true: risk % of today's balance. false: % of the starting balance
+n_sims = 10000           # number of simulated runs
+seed = 42                # fixed seed so results repeat exactly
