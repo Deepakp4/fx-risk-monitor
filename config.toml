@@ -15,3 +15,16 @@ db_path = "data/fx.duckdb"
 path = "data/sample/rates_sample.csv"
 # How many recent trading days to keep in the snapshot.
 days = 60
+
+[quality]
+# Stale price: flag when the same close appears on this many trading days in a row (or more).
+stale_min_days = 3
+# Spike: flag a daily move bigger than this many standard deviations of recent moves...
+spike_sigma = 5.0
+# ...where "recent" means the previous N daily moves (not counting the day being checked).
+spike_window = 20
+# Source difference: flag when Yahoo and ECB differ by more than this, in percent.
+# The plan said 0.1%, but the two sources price at different times of day
+# (ECB 14:15 CET, Yahoo late London evening), so 0.1% flagged 68% of real rows.
+# 1% flagged about 1% of rows over two years. See PR #2.
+source_diff_pct = 1.0
