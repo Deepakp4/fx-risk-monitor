@@ -4,8 +4,8 @@
 **This tool** pulls daily FX rates from two free, independent sources every morning, checks the
 data for gaps and mismatches, and (as the build progresses) measures portfolio risk on one screen.
 
-> Status: **Day 2 of 12.** The data pipeline and the data-quality checks are done.
-> Risk-of-ruin and the dashboard follow (see [PLAN.md](PLAN.md)).
+> Status: **Day 3 of 12.** The data pipeline, data-quality checks and risk-of-ruin simulator
+> are done. The dashboard follows (see [PLAN.md](PLAN.md)).
 
 ## What it does today
 
@@ -28,6 +28,22 @@ On two years of real data (2 Dec 2024 to 1 Dec 2026) it found 0 missing days, 0 
 18 spikes and 32 source differences. Most of the spikes cluster in early April 2025 (the US tariff
 announcements): real market moves, which is exactly what a desk would want a human to confirm.
 
+### Risk of ruin
+
+A Monte Carlo simulator: 10,000 random sequences of trades for a given win rate, reward-to-risk
+and risk per trade, counting how often the account falls to half its starting value. It is
+checked against the textbook gambler's-ruin formula (within 2 percentage points in every test case).
+
+Same strategy (45% win rate, 1.5R payoff, +0.12R expected per trade), 500 trades, compounding:
+
+| Risk per trade | Chance of losing half the account | Median final balance |
+|---|---|---|
+| 2% | 0.5% | 2.99x |
+| 5% | 18.3% | 7.71x |
+
+Same edge, but the bigger bet size turns a near-zero risk into roughly a 1-in-5 chance of losing
+half the account. These are simulated numbers for a made-up strategy, not a track record.
+
 ## Run it
 
 ```bash
@@ -35,6 +51,7 @@ pip install -r requirements.txt
 python -m src.load                # live fetch, store, check
 python -m src.load --from-sample  # offline, using the committed 60-day snapshot
 python -m src.quality             # run the data-quality checks on what's stored
+python -m src.ruin --win-rate 0.45 --reward-risk 1.5 --risk-pct 2   # risk of ruin
 pytest                            # tests (no internet needed)
 ```
 
@@ -60,6 +77,7 @@ Day 1 check: PASS - row counts match the trading days
 | `src/trading_days.py` | Expected days per source (TARGET calendar for ECB, weekdays for Yahoo) and the row-count check |
 | `src/load.py` | The one command that fetches, stores and checks row counts |
 | `src/quality.py` | The four data-quality checks |
+| `src/ruin.py` | Monte Carlo risk of ruin and the gambler's-ruin formula |
 | `data/sample/` | Small CSV snapshot so the demo works if a source is down |
 
 **Known differences between the sources:** the ECB fixes at 14:15 CET, while Yahoo's daily bar
