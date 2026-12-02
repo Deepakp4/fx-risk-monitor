@@ -75,6 +75,11 @@ GBPUSD  ecb          510       510  PASS
 Day 1 check: PASS - row counts match the trading days
 ```
 
+## Explore the data yourself
+
+`notebooks/01_meet_the_data.ipynb` walks through the raw data step by step, with exercises.
+See [notebooks/README.md](notebooks/README.md) to set it up.
+
 ## How it works
 
 | File | Job |
