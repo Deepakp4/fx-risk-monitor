@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -37,6 +37,9 @@ class RuinResult:
     p95_final: float            # 95th percentile final balance (a good outcome)
     median_max_drawdown: float  # median worst peak-to-trough fall, as a fraction
     n_sims: int
+    # Balance after each trade at the 5th, 50th and 95th percentile across all runs
+    # (shape 3 x n_trades+1). Used for the dashboard's fan chart; left out of == checks.
+    percentile_paths: np.ndarray = field(default=None, compare=False, repr=False)  # type: ignore[assignment]
 
 
 def simulate(
@@ -104,6 +107,11 @@ def simulate(
     still_trading = np.arange(n_trades + 1)[None, :] <= stop[:, None]
     max_drawdown = np.where(still_trading, drawdown, 0.0).max(axis=1)
 
+    # For the fan chart: freeze each account's balance once it has stopped trading,
+    # then take the 5th / 50th / 95th percentile across accounts after every trade.
+    frozen = np.where(still_trading, balance, final[:, None])
+    percentile_paths = np.percentile(frozen, [5, 50, 95], axis=0)
+
     p = float(ruined.mean())
     return RuinResult(
         prob_ruin=p,
@@ -113,6 +121,7 @@ def simulate(
         p95_final=float(np.percentile(final, 95)),
         median_max_drawdown=float(np.median(max_drawdown)),
         n_sims=n_sims,
+        percentile_paths=percentile_paths,
     )
 
 

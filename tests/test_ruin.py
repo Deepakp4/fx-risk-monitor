@@ -94,3 +94,12 @@ def test_std_error_formula() -> None:
     res = simulate(0.5, 1.0, 10, 50, ruin_level=0.0, compounding=False, seed=5, n_sims=4000)
     p = res.prob_ruin
     assert res.std_error == pytest.approx(np.sqrt(p * (1 - p) / 4000))
+
+
+def test_percentile_paths_shape_and_order() -> None:
+    res = simulate(0.45, 1.5, 2, 100, seed=3, n_sims=2000)
+    low, mid, high = res.percentile_paths
+    assert res.percentile_paths.shape == (3, 101)
+    assert low[0] == mid[0] == high[0] == 1.0  # everyone starts at 1.0
+    assert (low <= mid).all() and (mid <= high).all()
+    assert mid[-1] == pytest.approx(res.median_final)
