@@ -139,17 +139,19 @@ with tab_health:
         for check in CHECK_NAMES:
             if check in monthly.columns:
                 fig.add_bar(
-                    x=monthly.index, y=monthly[check], name=CHECK_NAMES[check].capitalize(),
+                    x=monthly.index.strftime("%b %Y"), y=monthly[check], name=CHECK_NAMES[check].capitalize(),
                     marker_color=CHECK_COLOURS[check], marker_line_width=0,
                 )
         fig.update_layout(barmode="stack", title="Issues per month", bargap=0.25)
+        fig.update_xaxes(type="category")  # one bar per month that has issues
         fig.update_yaxes(title="issues")
         st.plotly_chart(style(fig, 300), width="stretch")
 
         table = shown.sort_values("date", ascending=False).assign(
             date=lambda d: d["date"].dt.date, check=lambda d: d["check"].map(CHECK_NAMES)
         )
-        st.dataframe(table, hide_index=True, width="stretch", height=320)
+        # Grow with the number of rows, up to a scrollable 320px.
+        st.dataframe(table, hide_index=True, width="stretch", height=min(320, 38 + 35 * len(table)))
 
     st.subheader("Row counts against trading days")
     st.dataframe(
