@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+
+# Tests and tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Local data: the DuckDB file and raw downloads stay off GitHub
+# (licence terms: only small samples in data/sample/ are committed)
+data/*
+!data/sample/
+*.duckdb
+*.duckdb.wal
