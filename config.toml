@@ -1,0 +1,17 @@
+# FX Risk Monitor settings. Change values here, not in the code.
+
+[data]
+# The six pairs from PLAN.md, written BASEQUOTE (price of 1 BASE in QUOTE).
+pairs = ["GBPUSD", "EURUSD", "USDJPY", "AUDUSD", "USDCAD", "AUDNZD"]
+# How far back to fetch, in years.
+history_years = 2
+
+[storage]
+# Local DuckDB file. Gitignored.
+db_path = "data/fx.duckdb"
+
+[sample]
+# Small CSV snapshot committed to the repo so the demo works if a source is down.
+path = "data/sample/rates_sample.csv"
+# How many recent trading days to keep in the snapshot.
+days = 60
