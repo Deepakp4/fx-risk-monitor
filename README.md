@@ -4,8 +4,8 @@
 **This tool** pulls daily FX rates from two free, independent sources every morning, checks the
 data for gaps and mismatches, and (as the build progresses) measures portfolio risk on one screen.
 
-> Status: **Day 3 of 12.** The data pipeline, data-quality checks and risk-of-ruin simulator
-> are done. The dashboard follows (see [PLAN.md](PLAN.md)).
+> Status: **Day 4 of 12.** The data pipeline, data-quality checks, risk-of-ruin simulator
+> and basic Streamlit dashboard are implemented (see [PLAN.md](PLAN.md)).
 
 ## What it does today
 
@@ -52,6 +52,7 @@ python -m src.load                # live fetch, store, check
 python -m src.load --from-sample  # offline, using the committed 60-day snapshot
 python -m src.quality             # run the data-quality checks on what's stored
 python -m src.ruin --win-rate 0.45 --reward-risk 1.5 --risk-pct 2   # risk of ruin
+streamlit run app/dashboard.py    # dashboard
 pytest                            # tests (no internet needed)
 ```
 
@@ -78,6 +79,7 @@ Day 1 check: PASS - row counts match the trading days
 | `src/load.py` | The one command that fetches, stores and checks row counts |
 | `src/quality.py` | The four data-quality checks |
 | `src/ruin.py` | Monte Carlo risk of ruin and the gambler's-ruin formula |
+| `app/dashboard.py` | Streamlit view of stored quality issues and the risk-of-ruin simulator |
 | `data/sample/` | Small CSV snapshot so the demo works if a source is down |
 
 **Known differences between the sources:** the ECB fixes at 14:15 CET, while Yahoo's daily bar
