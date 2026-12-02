@@ -25,11 +25,23 @@ CREATE TABLE IF NOT EXISTS rates (
 """
 
 
+CREATE_ISSUES_SQL = """
+CREATE TABLE IF NOT EXISTS quality_issues (
+    date   DATE    NOT NULL,
+    pair   VARCHAR NOT NULL,
+    source VARCHAR NOT NULL,   -- 'yfinance', 'ecb' or 'both' (source difference)
+    "check" VARCHAR NOT NULL,  -- missing_day, stale_price, spike, source_difference
+    detail VARCHAR NOT NULL
+)
+"""
+
+
 def connect(db_path: Path) -> duckdb.DuckDBPyConnection:
     """Open (or create) the DuckDB file and make sure the table exists."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db_path))
     con.execute(CREATE_TABLE_SQL)
+    con.execute(CREATE_ISSUES_SQL)
     return con
 
 
@@ -84,3 +96,27 @@ def row_counts(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
         ORDER BY pair, source
         """
     ).df()
+
+
+def save_issues(con: duckdb.DuckDBPyConnection, issues: pd.DataFrame) -> None:
+    """Replace the stored quality issues with the latest run's results.
+
+    Each run re-checks the whole window, so the newest run is the full picture.
+    """
+    con.execute("DELETE FROM quality_issues")
+    if issues.empty:
+        return
+    df = issues[["date", "pair", "source", "check", "detail"]].copy()
+    df["date"] = pd.to_datetime(df["date"]).dt.date
+    con.register("new_issues", df)
+    con.execute('INSERT INTO quality_issues SELECT date, pair, source, "check", detail FROM new_issues')
+    con.unregister("new_issues")
+
+
+def load_issues(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """Read the latest quality issues, newest first."""
+    df = con.execute(
+        'SELECT date, pair, source, "check", detail FROM quality_issues ORDER BY date DESC, "check", pair'
+    ).df()
+    df["date"] = pd.to_datetime(df["date"])
+    return df
