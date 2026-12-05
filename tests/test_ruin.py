@@ -103,3 +103,10 @@ def test_percentile_paths_shape_and_order() -> None:
     assert low[0] == mid[0] == high[0] == 1.0  # everyone starts at 1.0
     assert (low <= mid).all() and (mid <= high).all()
     assert mid[-1] == pytest.approx(res.median_final)
+
+
+def test_max_drawdowns_one_per_run_and_match_the_median() -> None:
+    res = simulate(0.45, 1.5, 2, 100, seed=3, n_sims=2000)
+    assert res.max_drawdowns.shape == (2000,)
+    assert ((res.max_drawdowns >= 0) & (res.max_drawdowns <= 1)).all()
+    assert np.median(res.max_drawdowns) == pytest.approx(res.median_max_drawdown)
