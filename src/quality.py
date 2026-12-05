@@ -135,6 +135,29 @@ def spikes(rates: pd.DataFrame, sigma: float, window: int) -> pd.DataFrame:
 # ------------------------------------------------------ 4. source differences
 
 
+def _side_by_side(rates: pd.DataFrame) -> pd.DataFrame:
+    """Yahoo and ECB closes in two columns, one row per (date, pair) where both have a price.
+
+    Returns an empty table if either source is absent, so callers can bail out early.
+    """
+    both = rates.pivot_table(index=["date", "pair"], columns="source", values="close")
+    if YF_SOURCE not in both.columns or ECB_SOURCE not in both.columns:
+        return pd.DataFrame(columns=[YF_SOURCE, ECB_SOURCE])
+    return both.dropna(subset=[YF_SOURCE, ECB_SOURCE])
+
+
+def source_gap_pct(rates: pd.DataFrame) -> pd.Series:
+    """Yahoo / ECB - 1, in percent, for every (date, pair) where both sources have a price.
+
+    Shared by the source-difference check and the README chart, so both use the same maths.
+    """
+    both = _side_by_side(rates)
+    if both.empty:
+        return pd.Series(dtype=float, name="gap_pct")
+    gap = (both[YF_SOURCE] / both[ECB_SOURCE] - 1) * 100
+    return gap.rename("gap_pct")
+
+
 def source_differences(rates: pd.DataFrame, tolerance_pct: float) -> pd.DataFrame:
     """Days where Yahoo and ECB disagree by more than `tolerance_pct` percent.
 
@@ -142,11 +165,10 @@ def source_differences(rates: pd.DataFrame, tolerance_pct: float) -> pd.DataFram
     the missing-days check's job). Difference = Yahoo / ECB - 1, so +1% means
     Yahoo is 1% higher.
     """
-    both = rates.pivot_table(index=["date", "pair"], columns="source", values="close")
-    if YF_SOURCE not in both.columns or ECB_SOURCE not in both.columns:
+    both = _side_by_side(rates)
+    if both.empty:
         return _empty_issues()
-    both = both.dropna(subset=[YF_SOURCE, ECB_SOURCE])
-    diff_pct = (both[YF_SOURCE] / both[ECB_SOURCE] - 1) * 100
+    diff_pct = source_gap_pct(rates)
 
     issues = []
     for (day, pair), d in diff_pct[diff_pct.abs() > tolerance_pct].items():

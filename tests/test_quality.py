@@ -7,7 +7,14 @@ import pandas as pd
 import pytest
 
 from src.config import QualityConfig
-from src.quality import missing_days, run_all_checks, source_differences, spikes, stale_prices
+from src.quality import (
+    missing_days,
+    run_all_checks,
+    source_differences,
+    source_gap_pct,
+    spikes,
+    stale_prices,
+)
 from src.trading_days import expected_days
 
 # Summer 2025 has no TARGET holidays, so both sources should have every weekday.
@@ -115,6 +122,19 @@ def test_source_difference_sign_and_threshold() -> None:
     issues = source_differences(rates, tolerance_pct=1.0)
     assert len(issues) == 1
     assert "(+1.52%)" in issues.loc[0, "detail"]  # Yahoo above ECB -> positive
+
+
+def test_source_gap_pct_matches_hand_calculation() -> None:
+    # Day 1: same price -> 0%. Day 2: 1.000 / 0.985 - 1 = +1.523%.
+    rates = pd.concat([_one_series([1.000, 1.000]), _one_series([1.000, 0.985], source="ecb")])
+    gaps = source_gap_pct(rates)
+    assert len(gaps) == 2
+    assert gaps.iloc[0] == pytest.approx(0.0)
+    assert gaps.iloc[1] == pytest.approx(1.5228, abs=1e-4)
+
+
+def test_source_gap_pct_is_empty_with_one_source() -> None:
+    assert source_gap_pct(_one_series([1.0, 1.0])).empty
 
 
 def test_source_difference_skips_days_with_one_source() -> None:

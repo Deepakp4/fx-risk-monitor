@@ -40,6 +40,9 @@ class RuinResult:
     # Balance after each trade at the 5th, 50th and 95th percentile across all runs
     # (shape 3 x n_trades+1). Used for the dashboard's fan chart; left out of == checks.
     percentile_paths: np.ndarray = field(default=None, compare=False, repr=False)  # type: ignore[assignment]
+    # Worst peak-to-trough fall of every simulated run (length n_sims), for the
+    # drawdown histogram in the README. Left out of == checks for the same reason.
+    max_drawdowns: np.ndarray = field(default=None, compare=False, repr=False)  # type: ignore[assignment]
 
 
 def simulate(
@@ -122,6 +125,7 @@ def simulate(
         median_max_drawdown=float(np.median(max_drawdown)),
         n_sims=n_sims,
         percentile_paths=percentile_paths,
+        max_drawdowns=max_drawdown,
     )
 
 
