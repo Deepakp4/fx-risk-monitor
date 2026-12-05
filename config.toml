@@ -39,3 +39,9 @@ ruin_pct = 50.0          # "ruin" = account falls to this % of its starting valu
 compounding = true       # true: risk % of today's balance. false: % of the starting balance
 n_sims = 10000           # number of simulated runs
 seed = 42                # fixed seed so results repeat exactly
+
+[charts]
+# README charts made by `python -m src.charts` (offline: simulation + committed sample).
+out_dir = "docs"
+# Bet sizes compared in the ruin and drawdown charts, in % of the account per trade.
+risk_pcts = [2.0, 5.0]
